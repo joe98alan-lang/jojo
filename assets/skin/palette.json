@@ -1,0 +1,19 @@
+{
+ "tokens": {
+  "bg": "#0B0B0E",
+  "surface": "#1E1E22",
+  "border": "#34343A",
+  "text": "#F2F2F5",
+  "muted": "#9A9AA6",
+  "accent": "#0A84FF",
+  "success": "#34C759",
+  "danger": "#FF453A"
+ },
+ "rules": [
+  "everything else remaps into these 8",
+  "drill FAILs any new hex",
+  "success never acts (status and labels only, never buttons)",
+  "accent never earns (actions and active states only, never money text)"
+ ],
+ "muted_wcag_on_surface": 5.97
+}

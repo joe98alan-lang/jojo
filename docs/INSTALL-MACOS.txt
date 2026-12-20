@@ -1,0 +1,134 @@
+JOJO STUDIO - macOS INSTALL
+===========================
+
+Two readers, one file.
+  YOU (the owner, once): build the .dmg on a Mac. Steps 1 and 2.
+  A BUYER (every install): double-click, drag, open. Steps 3 and 4.
+
+
+WHAT IS IN THIS FOLDER
+  JOJO-Studio-mac-<version>\   everything needed to make the Mac installer
+    payload\                   the app's own files, secret-screened
+    Make DMG.command           run this on a Mac - it builds the .dmg
+    READ ME - build the DMG.txt
+  JOJO-Studio-mac-<version>.zip  the same folder as one file, for AirDrop or
+                                 email; unzip on the Mac and the scripts keep
+                                 their run permission
+  2 - Get your API keys.html    the picture guide for every key the app needs
+
+
+WHY THERE IS NO .DMG IN THIS FOLDER YET
+  A .dmg is assembled by three Mac programs - iconutil (icon), codesign
+  (signature) and hdiutil (the disk image). None of them exists on Windows, and
+  a .dmg built any other way is a zip with a renamed extension. So the Windows
+  machine screens and stages every file, using the same code that builds the
+  Windows installer. One command on the Mac then produces the image, and that
+  command is below. It is the only step left.
+
+
+STEP 1 - BUILD THE .DMG (you, once, on a Mac)
+  1. Copy this whole folder onto the Mac - AirDrop, USB stick or iCloud Drive
+     all work.
+  2. On the Mac, press Cmd+Space, type Terminal, press Enter.
+  3. Type  bash  then a space, drag "Make DMG.command" from the folder into the
+     Terminal window, press Enter.
+     Drag it into bash rather than double-clicking: a folder that crossed from
+     Windows arrives without the executable bit, and asking anyone to chmod a
+     file is one ask too many.
+  4. It prints
+        BUILT: /full/path/JOJO-Studio-<version>.dmg   (size)
+        CHECKSUM: <sha256>
+     That .dmg is the product. Keep the checksum - it proves a copy a buyer
+     downloads is the copy you built.
+
+  In order, it:
+    builds "JOJO Studio.app" and converts the icon.
+    copies the payload into the bundle and signs it ad-hoc.
+    wraps the app in a disk image with an Applications shortcut.
+    mounts that image and checks the app is really inside it.
+    refuses to call itself finished unless its launcher is executable.
+
+
+STEP 2 - CHECK THE TWO NUMBERS BEFORE YOU SEND IT
+  Python 3.11, 3.12, 3.13 or 3.14. Not 3.10, not 3.15.
+     Measured on 2026-12-18: kokoro-onnx and onnxruntime import clean on
+     3.14.7, and the rest of
+     requirements.txt refuses 3.10 and older. Homebrew's plain "python3" hands
+     out whichever is newest, so on a fresh Mac the obvious interpreter is the
+     one that cannot install JOJO. Both Mac scripts now check the version
+     before they use it, and say so out loud if the Mac has none in the band.
+     The fix is one line:   brew install python@3.14
+  About 4 GB of free disk.
+     The app's own files are a couple of megabytes. Python's packages download
+     during setup - roughly 0.27 GB of them - and grow to about 4 GB unpacked,
+     because torch alone is close to 3 GB. A small download is not a small
+     install; that is how it works on Windows too.
+
+  Neither number depends on the buyer reading this file. The setup script
+  opens by saying that a couple of megabytes become about 4 GB on purpose.
+  And the starter names the Python band on its own screen before it runs
+  anything.
+
+  Say the same on the page he buys from. Paste this by the download button:
+     "The image is a couple of megabytes, not the whole program. It
+      downloads about 4 GB of tools on your Mac -- 5 to 20 minutes,
+      internet needed. Python 3.11 to 3.14, one line away:
+      brew install python@3.14"
+
+
+STEP 3 - THE BUYER INSTALLS (3 minutes)
+  1. Double-click JOJO-Studio-<version>.dmg.
+  2. Drag JOJO Studio onto the Applications alias in the same window.
+  3. First open: right-click JOJO Studio in Applications > Open > Open.
+     macOS asks that once for any app not sold through the App Store. It costs
+     nothing and it is one click. After that, double-click as usual.
+  4. The app copies itself to  ~/JOJO-Studio  and runs from there. It does not
+     run from inside the disk image, because macOS relocates a quarantined
+     bundle and the relocated copy cannot write its own folder - which would
+     look like a broken app when nothing is.
+  5. If Python or the packages are missing, it says so and opens Setup in
+     Terminal once. Setup installs them. Opening JOJO Studio again works.
+
+  Setup takes 5 to 20 minutes on a normal connection. It prints what it is
+  doing and it stops on one of two endings, never a green light it has not
+  earned:
+     "Setup finished clean. Double-click '1 - Start Studio.command'."
+     "Setup finished, but these are still wrong:" plus a numbered list of what
+        is missing. Fix one of those, run Setup again; what already got done
+        stays done and is not repeated.
+
+
+STEP 4 - FIRST RUN INSIDE THE APP (2 minutes)
+  The Setup wizard opens by itself and asks for the keys one at a time. Every
+  box has a "How to get a key" button that opens the picture guide in this
+  folder. The Test button calls the real service, so typing something is not
+  the same as having it work.
+  Keys can be changed later at Settings > Accounts and Settings > AI.
+
+
+WHERE THE WORK LANDS
+  Videos          ~/JOJO-Studio/output
+  Finished videos ~/JOJO Finished Videos
+                  (point it anywhere with ARCHIVE_DIR in .env)
+  Settings        ~/JOJO-Studio/app_settings.json
+  Keys            ~/JOJO-Studio/.env   - they never leave the Mac
+  Phone console   the app shows an address; open it on a phone on the same wifi
+
+  The channel name, the queued topics and every finished video stay on that
+  Mac. There is no JOJO server to keep them. Nothing uploads unless the upload
+  switch is on.
+
+
+PROVE IT WORKS (1 minute)
+  In ~/JOJO-Studio, run:
+        python3 smoke_test.py
+  The last line must read, word for word:
+        FAILURES: none — all green
+
+
+REMOVE IT
+  Drag JOJO Studio out of Applications to the Bin. That removes the program and
+  leaves your work alone.
+  Delete  ~/JOJO-Studio  and  ~/JOJO Finished Videos  as well if you want the
+  videos, thumbnails and keys gone too. That is the whole erasure: there is no
+  account to close.

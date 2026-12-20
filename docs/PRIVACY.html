@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JOJO Studio — privacy and disclosure</title>
+<meta name="description" content="What JOJO Studio stores on your machine, which services it calls with your keys, and how to erase it all. Written from the shipped code.">
+<style>
+  /* ============================================================
+     JOJO Studio — Keys SOP
+     One self-contained file. No fonts, no CDN, no images.
+     Reads on screen (dark), prints clean on paper (white).
+     ============================================================ */
+
+  :root {
+    --page: #0E0F13;
+    --card: #16181F;
+    --raised: #1E212A;
+    --border: #2A2E39;
+    --border-strong: #3A3F4D;
+    --text: #F2F3F5;
+    --muted: #A3A9B8;
+    --accent: #FF6B2C;
+    --accent-soft: rgba(255, 107, 44, 0.10);
+    --accent-soft-border: rgba(255, 107, 44, 0.34);
+    --nav-active: #FF8A57;
+    --r: 10px;
+    --s1: 4px;
+    --s2: 8px;
+    --s3: 12px;
+    --s4: 16px;
+    --s6: 24px;
+    --s8: 32px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--nav-active);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 138, 87, 0.35);
+  }
+  a:hover, a:focus { color: var(--accent); border-bottom-color: var(--accent); }
+
+  code {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, "Liberation Mono", monospace;
+    font-size: 0.9em;
+    background: var(--raised);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+
+  strong { color: var(--text); }
+
+  /* ---------- Layout ---------- */
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: var(--s8) var(--s6) 64px;
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: var(--s8);
+    align-items: start;
+  }
+
+  .masthead { grid-column: 1 / -1; }
+  .toc { grid-column: 1; }
+  .main { grid-column: 2; min-width: 0; }
+
+  /* ---------- Masthead ---------- */
+  .masthead {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: var(--s6);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s6);
+    align-items: end;
+  }
+  .kicker {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin: 0 0 var(--s2);
+  }
+  h1 {
+    margin: 0 0 var(--s2);
+    font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 17px;
+    max-width: 62ch;
+  }
+  .printbtn {
+    appearance: none;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    border-radius: var(--r);
+    padding: var(--s2) var(--s4);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .printbtn:hover { background: var(--nav-active); border-color: var(--nav-active); }
+
+  /* ---------- Sticky TOC ---------- */
+  .toc {
+    position: sticky;
+    top: var(--s6);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: var(--s4) var(--s4) var(--s6);
+  }
+  .toc-title {
+    margin: 0 0 var(--s3);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc li { margin: 0; }
+  .toc a {
+    display: block;
+    padding: 6px var(--s2);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 14px;
+    border-bottom: 0;
+  }
+  .toc a:hover { color: var(--nav-active); background: var(--raised); }
+
+  /* ---------- Cards ---------- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: var(--s6);
+    margin: 0 0 var(--s8);
+  }
+  .card-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--s4);
+    align-items: start;
+    margin-bottom: var(--s6);
+  }
+  .badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--raised);
+    border: 1px solid var(--border-strong);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 17px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .badge-plain { color: var(--muted); font-size: 13px; letter-spacing: 0.05em; }
+  h2 { margin: 0; font-size: 22px; line-height: 1.3; letter-spacing: -0.01em; }
+  .purpose { margin: var(--s1) 0 0; color: var(--muted); font-size: 15px; }
+  .pills { display: flex; gap: var(--s2); flex-wrap: wrap; justify-content: flex-end; }
+
+  .pill {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 3px var(--s3);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--border-strong);
+    background: var(--raised);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pill-required { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pill-free { color: var(--text); }
+
+  /* ---------- Steps ---------- */
+  .steps { margin: 0; padding-left: 26px; }
+  .steps li { margin: 0 0 var(--s3); padding-left: var(--s1); }
+  .steps li::marker { color: var(--accent); font-weight: 800; }
+  .steps li:last-child { margin-bottom: 0; }
+
+  .intro-text { margin: 0 0 var(--s4); }
+  .intro-text:last-child { margin-bottom: 0; }
+
+  /* The one-line promise under the masthead, and the at-a-glance strip. */
+  .lede { margin: var(--s4) 0 0; font-size: 16px; color: var(--text); }
+  .glance {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--s2);
+    margin: 0 0 var(--s6);
+  }
+  .glance > div {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: var(--s3);
+  }
+  .g-k {
+    margin: 0 0 var(--s1);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .g-v { margin: 0; font-size: 15px; font-weight: 700; }
+
+  /* ---------- Sub-cards ---------- */
+  .sub {
+    background: var(--raised);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: var(--s4) var(--s6) var(--s6);
+    margin: var(--s6) 0 0;
+  }
+  .sub:first-of-type { margin-top: 0; }
+  .sub-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s3) var(--s4);
+    align-items: center;
+    margin-bottom: var(--s4);
+  }
+  .sub-head h3 { margin: 0; font-size: 17px; }
+  .sub-note { color: var(--muted); font-size: 14px; margin: calc(var(--s6) * -1 + var(--s3)) 0 var(--s4); }
+
+  /* ---------- Result / warning lines ---------- */
+  .worked {
+    margin: var(--s6) 0 0;
+    padding: var(--s3) var(--s4);
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 var(--r) var(--r) 0;
+    font-size: 15px;
+  }
+  .warn {
+    margin: var(--s3) 0 0;
+    padding: var(--s3) var(--s4);
+    border: 1px solid var(--accent-soft-border);
+    border-radius: var(--r);
+    background: var(--accent-soft);
+    font-size: 15px;
+  }
+  .worked b, .warn b { color: var(--nav-active); text-transform: uppercase; font-size: 11px; letter-spacing: 0.08em; display: block; margin-bottom: 2px; }
+
+  /* ---------- Env block ---------- */
+  .envblock {
+    position: relative;
+    background: var(--page);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r);
+    padding: var(--s4) var(--s6) var(--s4) var(--s4);
+    margin: var(--s4) 0 0;
+    overflow-x: auto;
+  }
+  .envblock pre {
+    margin: 0;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, "Liberation Mono", monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre;
+  }
+  .copybtn {
+    position: absolute;
+    top: var(--s2);
+    right: var(--s2);
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--raised);
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 4px var(--s3);
+    cursor: pointer;
+  }
+  .copybtn:hover { color: var(--nav-active); border-color: var(--nav-active); }
+
+  /* ---------- Table ---------- */
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 640px; }
+  caption { text-align: left; }
+  th {
+    text-align: left;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: var(--s3) var(--s4);
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  td {
+    padding: var(--s3) var(--s4);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:nth-child(odd) { background: rgba(255, 255, 255, 0.02); }
+  td code { white-space: nowrap; }
+  .yes { color: var(--nav-active); font-weight: 700; }
+
+  /* ---------- Small print / footer ---------- */
+  .footer {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border);
+    padding-top: var(--s6);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .section-note { color: var(--muted); font-size: 14px; margin: var(--s4) 0 0; }
+
+  /* ---------- Narrow screens: TOC becomes a plain list ---------- */
+  @media (max-width: 960px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); }
+    .toc { position: static; grid-column: 1; order: 2; }
+    .main { grid-column: 1; order: 3; }
+    .masthead { grid-template-columns: minmax(0, 1fr); }
+    .printbtn { justify-self: start; }
+    .card { padding: var(--s4); }
+    .sub { padding: var(--s4) var(--s4) var(--s6); }
+    .card-head { grid-template-columns: auto minmax(0, 1fr); }
+    .pills { grid-column: 1 / -1; justify-content: flex-start; }
+  }
+
+  /* ---------- Print / PDF ---------- */
+  @page { size: A4; margin: 16mm; }
+
+  @media print {
+    :root {
+      --page: #ffffff;
+      --card: #ffffff;
+      --raised: #ffffff;
+      --border: #c9c9c9;
+      --border-strong: #8a8a8a;
+      --text: #16181c;
+      --muted: #4a4f58;
+      --accent: #b34a15;
+      --accent-soft: #f4efe9;
+      --accent-soft-border: #b34a15;
+      --nav-active: #b34a15;
+    }
+    body { background: #fff; color: #16181c; font-size: 12px; line-height: 1.5; }
+    .wrap { display: block; max-width: none; padding: 0; }
+    .no-print { display: none !important; }
+    a { color: #b34a15; border-bottom: 0; }
+    .toc { position: static; border: 1px solid #c9c9c9; border-radius: 8px; padding: var(--s3) var(--s4); margin: 0 0 var(--s6); }
+    .toc a { color: #16181c; padding: 1px 0; }
+    .card, .sub { border: 1px solid #c9c9c9; box-shadow: none; background: #fff; }
+    .card-head, .sub-head, h2, h3, .steps li { break-inside: avoid; page-break-inside: avoid; }
+    .pagebreak { break-before: page; page-break-before: always; }
+    table { min-width: 0; font-size: 11px; }
+    tbody tr:nth-child(odd) { background: #fff; }
+    .envblock { background: #fff; border: 1px dashed #8a8a8a; }
+    .envblock pre { white-space: pre-wrap; }
+    code { background: #f2f2f2; border-color: #d5d5d5; color: #16181c; }
+    .glance { display: none; }
+  }
+</style>
+
+<body>
+<div class="wrap">
+
+  <!-- ===================== MASTHEAD ===================== -->
+  <header class="masthead">
+    <div>
+      <p class="kicker">JOJO Studio &middot; Privacy &amp; disclosure</p>
+      <h1>What it knows. What it sends.</h1>
+      <p class="subtitle">Written from the shipped code, not from a template.
+      Every host, file and folder named below is one the program actually
+      touches.</p>
+      <p class="lede">Ninety seconds, once. There is very little to know.</p>
+    </div>
+    <button class="printbtn no-print" type="button" onclick="window.print()">Print / Save as PDF</button>
+  </header>
+
+  <div class="glance no-print">
+    <div><p class="g-k">Telemetry</p><p class="g-v yes">None</p></div>
+    <div><p class="g-k">Ad SDKs</p><p class="g-v yes">None</p></div>
+    <div><p class="g-k">Cookies</p><p class="g-v yes">None</p></div>
+    <div><p class="g-k">Your keys</p><p class="g-v yes">Stay yours</p></div>
+    <div><p class="g-k">Uploads</p><p class="g-v yes">Only when you click</p></div>
+  </div>
+
+  <!-- ===================== TOC ===================== -->
+  <nav class="toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ol>
+      <li><a href="#short">The short answer</a></li>
+      <li><a href="#stored">What is stored, and where</a></li>
+      <li><a href="#leaves">What leaves your machine</a></li>
+      <li><a href="#us">The traffic that reaches us</a></li>
+      <li><a href="#console">The phone console</a></li>
+      <li><a href="#erase">Deleting everything</a></li>
+      <li><a href="#kids">Children</a></li>
+      <li><a href="#changes">Changes to this page</a></li>
+    </ol>
+  </nav>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+
+    <div class="card" id="short">
+      <div class="card-head">
+        <div class="badge badge-plain no-print-mark" aria-hidden="true">&#9679;</div>
+        <div>
+          <h2>The short answer</h2>
+          <p class="section-note">No account. No server of ours. Nothing
+          collected about you.</p>
+        </div>
+      </div>
+      <p class="intro-text">JOJO Studio runs on your computer and writes to
+      your computer. No login, no licence server, no updater, no crash
+      reporter, no tracking of any kind.</p>
+      <p class="intro-text">We cannot see your channel, your scripts, your keys
+      or your renders. We cannot delete them either &mdash; we never received a
+      copy.</p>
+      <p class="intro-text">The app does reach out. It calls the services
+      <em>you</em> switch on, with <em>your</em> keys and <em>your</em>
+      accounts. They are listed below, host by host, with what each call
+      carries.</p>
+      <p class="intro-text">Nothing else leaves your machine.</p>
+      <div class="pill yes">No telemetry</div>
+      <div class="pill yes">No ad SDKs</div>
+      <div class="pill yes">No cookies</div>
+      <div class="pill yes">Your keys stay yours</div>
+    </div>
+
+    <div class="card" id="stored">
+      <div class="card-head">
+        <div class="badge badge-plain no-print-mark" aria-hidden="true">&#9679;</div>
+        <div>
+          <h2>What is stored, and where</h2>
+          <p class="section-note">One folder, plus your archive drive. Nothing
+          mirrored to us.</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>What</th><th>Where it lives</th><th>How long</th><th>Who can see it</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>API keys and secrets</td><td><code>.env</code> next to the app</td>
+              <td>Until you delete or rotate them</td>
+              <td>Plain text, so you can read and edit them. Whoever holds
+              your laptop holds your keys.</td></tr>
+          <tr><td>YouTube sign-in</td><td><code>token.json</code>, one per channel</td>
+              <td>Until you revoke it in your Google account</td>
+              <td>Plain text on your machine. Google can cut it at any time.</td></tr>
+          <tr><td>Titles, scripts, lines you have used</td><td><code>output/.used_*.json</code>, cut files</td>
+              <td>Capped at 500&ndash;2000 entries; oldest fall off</td>
+              <td>Read only to stop you repeating yourself</td></tr>
+          <tr><td>Video statistics you pull</td><td><code>output/.forge/outcomes.jsonl</code></td>
+              <td>Kept. Ledgers cap, never empty silently.</td>
+              <td>Your crew views, and the optional trained student</td></tr>
+          <tr><td>Crew conversation and lessons</td><td><code>.agent_lessons.json</code>, <code>.crew_talk.jsonl</code></td>
+              <td>Capped at 500&ndash;2000 lines</td><td>Local memory only</td></tr>
+          <tr><td>Finished videos</td><td><code>output/</code>, then your archive folder (<code>D:\JOJO Finished Videos</code> on Windows, <code>~/JOJO Finished Videos</code> on macOS)</td>
+              <td>Two days locally; after that the archive copy is the only one</td><td>You &mdash; and wherever you publish them</td></tr>
+          <tr><td>Clip provenance</td><td><code>output/clip_licenses.json</code>, one entry per clip used</td>
+              <td>Kept with the project</td><td>Proof of where each clip came from. Keep it.</td></tr>
+          <tr><td>Failure receipts and errors</td><td><code>.fail_receipts.jsonl</code>, <code>.errors.log</code></td>
+              <td>Capped at 2000 rows</td><td>The audits read them. They never go anywhere.</td></tr>
+          <tr><td>The console password</td><td><code>.env</code> as <code>JOJO_WEB_PASS</code></td>
+              <td>Until you rotate it</td><td>It gates your own local network and nothing else</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="card" id="leaves">
+      <div class="card-head">
+        <div class="badge badge-plain no-print-mark" aria-hidden="true">&#9679;</div>
+        <div>
+          <h2>What leaves your machine</h2>
+          <p class="section-note">Every host the shipped code can name.
+          Each row has an off switch.</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Host</th><th>Why it is called</th><th>What it receives</th><th>Turn it off</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>www.googleapis.com</code>, <code>upload.youtube.com</code> via the Google client</td>
+              <td>Upload a finished video; pull your own analytics</td>
+              <td>The video file, its title and description; your channel id</td>
+              <td>Never press Upload. Nothing runs on a timer.</td></tr>
+          <tr><td><code>clients3.google.com</code>, <code>aistudio.google.com</code></td>
+              <td>Sign in and verify your Google credentials</td><td>OAuth handshake data</td>
+              <td>Do not connect a channel</td></tr>
+          <tr><td><code>generativelanguage.googleapis.com</code> (Gemini)</td>
+              <td>Writing and rewriting scripts</td><td>The topic, niche and draft text you typed</td>
+              <td>Pick a different writer in Settings, or none</td></tr>
+          <tr><td><code>api.groq.com</code></td><td>Second model, JSON modes</td>
+              <td>Whatever prompt you send it</td><td>Leave the Groq key empty</td></tr>
+          <tr><td><code>api.pexels.com</code>, <code>pixabay.com</code></td>
+              <td>Stock footage and images</td><td>Your search words and your key</td>
+              <td>Leave those keys empty; the app then uses your local clips</td></tr>
+          <tr><td><code>api.elevenlabs.io</code></td><td>Cloud voices</td>
+              <td>The script text, to be spoken</td><td>Choose a local voice instead</td></tr>
+          <tr><td>Microsoft Edge voice service (through <code>edge-tts</code>)</td>
+              <td>Free cloud voice</td><td>The line being spoken</td><td>Choose another voice engine</td></tr>
+          <tr><td><code>huggingface.co</code></td><td>Downloads the CLIP model, once</td>
+              <td>A model name. Not your content.</td><td>Skip the visual scene matcher</td></tr>
+          <tr><td><code>github.com</code></td><td>Voice model assets</td>
+              <td>A file name</td><td>Use a cloud voice</td></tr>
+          <tr><td><code>images-api.nasa.gov</code>, <code>mixkit.co</code></td>
+              <td>Free reference media in the scout</td><td>Your search words</td>
+              <td>Do not use those sources</td></tr>
+          <tr><td><code>image.pollinations.ai</code></td><td>Optional generated stills</td>
+              <td>The image prompt you typed</td><td>Leave AI visuals off</td></tr>
+          <tr><td><code>news.google.com</code>, <code>www.reddit.com</code>, <code>invidious.f5.si</code></td>
+              <td>Trend research feeds. The last is a third-party YouTube
+              front end, not ours and not official.</td><td>The words you search</td>
+              <td>Skip trend scout, or use your own YouTube key</td></tr>
+          <tr><td><code>graph.facebook.com</code>, <code>graph.instagram.com</code>, <code>www.dropbox.com</code>, <code>dl.dropboxusercontent.com</code></td>
+              <td>Reels and Shorts posting through a Dropbox link</td>
+              <td>The finished file's public link and caption; Meta sees the link</td>
+              <td>Do not enable Reels posting</td></tr>
+          <tr><td><code>www.cloudflare.com</code></td><td>Connectivity check before any call</td>
+              <td>Nothing but an empty request</td><td>&mdash;</td></tr>
+          <tr><td><code>youtu.be</code></td><td>Building the link it shows you</td>
+              <td>A video id you already have</td><td>&mdash;</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="warn"><strong>What none of them get</strong>
+      A key never travels to a host other than the one that issued it. Your
+      <code>.env</code> is never read by another app. No call carries a device
+      id, a fingerprint, or anything that identifies you to us.</div>
+    </div>
+
+    <div class="card" id="us">
+      <div class="card-head">
+        <div class="badge badge-plain no-print-mark" aria-hidden="true">&#9679;</div>
+        <div>
+          <h2>The traffic that reaches us</h2>
+          <p class="section-note">Two things. Both off unless you turn
+          them on.</p>
+        </div>
+      </div>
+      <h3 class="sub-head">1 &middot; The remote-orders bridge &mdash; dead without your token</h3>
+      <p class="intro-text">The app polls the orders host you configure —
+      <code>JOJO_PORTAL_URL</code> in your <code>.env</code>. With that line
+      absent nothing is dialed: the bridge is off. It posts an order id and a
+      status and gets a short receipt back. Whoever hosts that endpoint runs it.</p>
+      <p class="intro-text">It is used only if <code>JOJO_READ_TOKEN</code>
+      exists in your <code>.env</code>. A fresh install has no such line, so
+      <strong>a buyer's copy never contacts it</strong>.</p>
+      <p class="intro-text">Paste a token in and you are choosing to let your
+      machine poll us. The receipt text is the only content that leaves.</p>
+      <h3 class="sub-head">2 &middot; The line in your video descriptions</h3>
+      <p class="intro-text">Every description JOJO publishes for you ends with
+      <code>Free creator tools: &lt;site&gt;</code>. Every render carries the
+      JOJO Studio mark unless your tier removes it. That is the attribution you
+      accepted in <code>LICENSE-BUYER.txt</code>.</p>
+      <p class="intro-text">Want your own address there? Set
+      <code>JOJO_SITE_URL</code> in <code>.env</code>. Removing the line
+      entirely is a licence breach on the free tier.</p>
+    </div>
+
+    <div class="card" id="console">
+      <div class="card-head">
+        <div class="badge badge-plain no-print-mark" aria-hidden="true">&#9679;</div>
+        <div>
+          <h2>The phone console on your network</h2>
+          <p class="section-note">Handy, and only as private as your WiFi.</p>
+        </div>
+      </div>
+      <p class="intro-text">To start or stop a job from your phone, the console
+      listens on <strong>every network interface</strong> of your machine, not
+      just localhost. It shows your scripts, your queue and your statistics.</p>
+      <p class="intro-text">By default it asks for the
+      <code>JOJO_WEB_PASS</code> password first. Anyone on the same network can
+      <em>see</em> the login page. Nobody sees your data without the
+      password.</p>
+      <div class="warn"><strong>Open mode is a real risk</strong>
+      Two switches remove the lock: a file called
+      <code>output\.portal_open</code>, or <code>JOJO_WEB_OPEN=1</code> in
+      <code>.env</code>. Either one serves everything, password-free, to
+      everyone on your network. Use it only on a network you control, and
+      delete the flag when you are done.</div>
+      <p class="purpose">Rotate the password from the launcher
+      (<code>--rotate-portal-pass</code>). The QR page re-reads it, so your
+      phone picks up the new one on the next scan.</p>
+      <h3 class="sub-head">3 &middot; The Away Link &mdash; your studio on
+      mobile data</h3>
+      <p class="intro-text">The WiFi door above stops at your router. The
+      Away Link borrows a free relay, so your phone opens the same console
+      on mobile data.</p>
+      <table>
+        <thead>
+          <tr><th>Question</th><th>Answer</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>How to turn it on</td>
+            <td>The <code>/link</code> page, or
+              <code>launcher.py --away-link on</code>.</td></tr>
+          <tr><td>What it borrows</td>
+            <td><code>localhost.run</code> and the <code>ssh</code> your
+              operating system already ships. No install, no account.</td></tr>
+          <tr><td>The address it gives</td>
+            <td>A random one, like <code>https://ab12cd.lhr.life</code>.</td></tr>
+          <tr><td>Who can see your page</td>
+            <td><strong>The relay company.</strong> They see the page you
+              open and the password you type into it.</td></tr>
+          <tr><td>What they do not get</td>
+            <td>Your files, scripts or channel data. They only carry the
+              screen.</td></tr>
+          <tr><td>The rule this sets</td>
+            <td>Never reuse a password you care about, and close the link
+              when you are done.</td></tr>
+          <tr><td>Not for you?</td>
+            <td>The WiFi address on the QR page needs no relay at all.</td></tr>
+          <tr><td>When it stops</td>
+            <td>6 hours by default, 24 at most, or the
+              <em>Turn it off now</em> button.</td></tr>
+          <tr><td>When it refuses to start</td>
+            <td>While the console is in open mode, or has no password.</td></tr>
+          <tr><td>What it writes on your machine</td>
+            <td>Only the link, in <code>output\.forge\portal_link.json</code>.
+              No password, token or cookie. No log of visitors.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" id="erase">
+      <div class="card-head">
+        <div class="badge badge-plain no-print-mark" aria-hidden="true">&#9679;</div>
+        <div>
+          <h2>Deleting everything</h2>
+          <p class="section-note">You hold the data, so you hold the delete
+          button.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><strong>Uninstall, and answer the one question.</strong> The
+        Windows Start-menu entry "Uninstall JOJO Tesla" asks whether to keep
+        your videos, thumbnails and keys. Say <em>no</em> and it deletes the
+        whole folder too. There is no undo on <em>no</em>.</li>
+        <li><strong>Delete the working folder.</strong> It holds
+        <code>.env</code>, <code>token.json</code>, <code>run_error.txt</code>,
+        the ledgers and the memory files named above.</li>
+        <li><strong>Delete <code>output\</code></strong> for thumbnails,
+        renders, provenance and queue state.</li>
+        <li><strong>Delete your archive folder.</strong> Default
+        <code>D:\JOJO Finished Videos</code> on Windows,
+        <code>~/JOJO Finished Videos</code> on macOS; <code>ARCHIVE_DIR</code>
+        in <code>.env</code> overrides both.</li>
+        <li><strong>Revoke what you connected.</strong> Clear the OAuth
+        consent in your Google account. Remove the app on Instagram and Meta.
+        Then expire each key in its provider's console: Gemini, Groq, Pexels,
+        Pixabay, ElevenLabs, Dropbox. Do this before you sell or lend a
+        machine.</li>
+      </ol>
+      <p class="purpose">Nothing is stored on our side, so there is no
+      deletion request for us to process and no copy we can hand you. A video
+      you already published lives on that platform. Delete it there.</p>
+    </div>
+
+    <div class="card" id="kids">
+      <div class="card-head">
+        <div class="badge badge-plain no-print-mark" aria-hidden="true">&#9679;</div>
+        <div>
+          <h2>Children</h2>
+          <p class="section-note">This is a working tool for an adult
+          operator.</p>
+        </div>
+      </div>
+      <p class="intro-text">JOJO Studio is not directed at children and is not
+      designed for them. It takes a payment, Google credentials and control of
+      a YouTube channel.</p>
+      <p class="intro-text">If <em>your</em> videos are made for children,
+      YouTube requires them to be marked "Made for Kids". That marking
+      restricts data processing on the platform.</p>
+      <p class="intro-text">The app will not make that declaration for you. It
+      makes the opposite one by default: every upload goes out flagged
+      <em>not</em> made for kids. That is the safe setting for an adult
+      channel. Mark a children's video yourself in YouTube Studio.</p>
+    </div>
+
+    <div class="card" id="changes">
+      <div class="card-head">
+        <div class="badge badge-plain no-print-mark" aria-hidden="true">&#9679;</div>
+        <div>
+          <h2>Changes to this page</h2>
+          <p class="section-note">This file ships inside the installer.</p>
+        </div>
+      </div>
+      <p class="intro-text">You are reading the copy that came with the version
+      you installed. It never changes silently: a new build carries a newer
+      page, or it carries this one. If a release adds a host or a service, that
+      release's table names it.</p>
+      <p class="intro-text">To ask anything at all, use the contact on the site
+      the app points at.</p>
+      <div class="envblock">JOJO Studio &mdash; privacy and disclosure
+      &middot; built from the shipped code, <span class="pill">5 November 2026</span></div>
+    </div>
+
+  </main>
+
+  <footer class="footer no-print">
+    <p>Part of the JOJO Studio install &middot; read alongside
+    <code>LICENSE-BUYER.txt</code> and <code>THIRD-PARTY-NOTICES</code>.</p>
+  </footer>
+</div>
+</body>
+</html>

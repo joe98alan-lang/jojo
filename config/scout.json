@@ -1,0 +1,17 @@
+{
+ "quorum_supply_min": 3,
+ "note": "shelf below quorum warns + receipts, never blocks",
+ "owner": "boss",
+ "updated": "2026-10-04",
+ "held_lanes": {
+  "seller-to-business": {
+   "hold": true,
+   "updated": "2026-11-05",
+   "words": ["agency", "agencies", "b2b", "closing", "deal flow", "high ticket", "client", "clients", "cold email", "lead gen", "lead generation", "white label", "automation solution"],
+   "why_not_bare_deals": "the dead topic is \"Closing $5k Deals\", so the word held is \"closing\", not \"deals\": a consumer title about good deals must stay servable.",
+   "reason": "5 of the 7 videos that never got a single viewer on their shipping day were a business selling to another business (agency x2, closing $5k deals x2, machine-design automation). Measured against the 4-view opening cliff: agency 0 of 2, deals 0 of 2, solution 0 of 1.",
+   "kept_open": "business (8 of 12 cleared) and saas (3 of 4 cleared) are NOT held: a viewer who wants to earn is not a viewer who sells services, and the numbers say so.",
+   "reversible": "set hold to false, or delete this block, to serve the lane again. Nothing is deleted: the scout sees the topic, prints the reason and moves on."
+  }
+ }
+}

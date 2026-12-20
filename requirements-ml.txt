@@ -1,0 +1,13 @@
+# Fallback-brain training stack — pinned working versions on this box.
+# Python 3.14, RTX 2050 4GB. Installed and proven end-to-end; do not let
+# any installer "fix" these versions (see soup env-check philosophy).
+torch==2.14.0
+transformers==5.17.0
+peft==0.21.2
+trl==1.14.1
+accelerate==1.15.0
+datasets==5.0.1
+huggingface_hub
+# NOTE: bitsandbytes has no Windows wheels — LoRA fp16 instead of QLoRA.
+# NOTE: soup-cli[train] wants transformers<5 — incompatible here by
+# design; the loop drives transformers/trl/peft directly (same engines).

@@ -1,0 +1,79 @@
+JOJO STUDIO - BUYER LICENSE (sale copies only)
+=============================================
+One page, five answers. Who this copy is for, and what you may do. What
+the mark on your videos means. What came with the app, and under whose
+licence. What the app does with your data.
+
+
+WHO THIS COPY IS FOR
+This licence covers one operator: you. The software is licensed, not
+sold.
+
+
+YOU MAY
+  - Run it for your own video production.
+  - Publish and monetize every video it renders.
+  - Own the content you make with it.
+
+
+YOU MAY NOT
+  - Resell, rent, sublicense or redistribute the software itself.
+  - Crop, cover or obscure the mark instead of paying for its removal.
+
+
+THE MARK ON YOUR VIDEOS
+Free tier: renders carry the JOJO STUDIO watermark and a site mark. Every
+description JOJO publishes for you ends with "Free creator tools: <site>".
+That mark is the payment on the free tier. Your paid tier removes it.
+Point the line at your own address with JOJO_SITE_URL in .env.
+
+
+WHAT CAME WITH THE APP
+Read THIRD-PARTY-NOTICES. It ships next to this file, names the licence
+of every package, and is generated from the packages themselves
+(tools/notices.py) rather than typed.
+  - The installer packs no third-party code at all. It packs JOJO's own
+    .py files plus its own artwork and one font. No copyleft, and no
+    source offer owed by the installer.
+  - The Python packages arrive when YOU run "pip install -r
+    requirements.txt" on your own machine, from PyPI, under their own
+    terms. Almost all are MIT, Apache-2.0, BSD, ISC or CC0.
+  - Four are not. edge-tts and pystray are LGPL-3. certifi and tqdm are
+    MPL-2.0. phonemizer-fork - reached only by the optional local
+    Kokoro voices - is GPL-3.
+  - Each one is a separate package you can replace or rebuild. That is
+    why the LGPL and MPL cases do not reach JOJO, and why the installer
+    never contains the GPL-3 one: you pull it yourself.
+  - The video encoder is FFmpeg, pulled by pip inside imageio-ffmpeg and
+    never put inside the installer. Its build's copyleft obligations sit
+    with the wheel publisher.
+  - The bundled font is Anton, SIL Open Font License 1.1. Its licence
+    text travels with it (assets/fonts/OFL-Anton.txt), as the OFL
+    requires.
+  - Music beds are synthesized on your machine by the app: no recording,
+    no PRO, nothing that can be claimed against your videos.
+  - Voices: Kokoro/ONNX locally (the model downloads on first use), or
+    the API voices you enable with your own keys.
+  - Footage: YOUR Pexels and Pixabay keys pull stock under those
+    services' terms. The app logs where every clip came from, one entry
+    per clip, in output/clip_licenses.json.
+
+
+WHAT THE APP DOES WITH YOUR DATA
+The full page is Settings > Privacy and docs/PRIVACY.html in this
+folder. The short version:
+  - Everything stays on your machine. No server of ours, no account, no
+    telemetry, no analytics.
+  - Keys and tokens stay in .env and token.json next to the app.
+  - The only traffic is a call to a service you chose. That means
+    YouTube, Gemini, Groq, Pexels, Pixabay, ElevenLabs, Dropbox, Meta,
+    Edge TTS, Google TTS. Open the phone console and your local network
+    serves that too.
+  - Each call runs on your own key, under that service's terms, on your
+    account. Every one of them can be switched off in Settings.
+
+
+WARRANTY AND LIABILITY
+None, as in LICENSE section 4. The software is provided as is.
+
+Owner: JOJO Studio, 2026.

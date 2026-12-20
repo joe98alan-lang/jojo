@@ -1,0 +1,33 @@
+moviepy==2.2.1
+edge-tts>=7.3.1
+Pillow>=10.0.0
+requests>=2.31.0
+python-dotenv>=1.0.0
+google-api-python-client>=2.100.0
+google-auth-oauthlib>=1.1.0
+plyer>=2.1.0  # Windows toast notifications on render completion
+pyobjus>=1.2.0; sys_platform=='darwin'  # macOS backend for plyer + pystray
+windnd>=1.0.0; sys_platform=='win32'  # drag-and-drop manual upload (Windows file drops)
+dropbox>=12.0.0  # Reels auto-upload middleman (public links for Meta)
+pystray>=0.19.0  # system-tray icon + branded notifications
+customtkinter>=5.2.0  # legacy Tk interface, kept only as the JOJO_UI=tk fallback
+PySide6>=6.6.0  # the shipped interface: double-buffered page swaps (no flicker)
+google-genai>=1.0.0  # expert AI scriptwriter (free tier)
+transformers>=4.40.0  # visual scene matching (CLIP, CPU)
+# torch: install the SMALL CPU build explicitly, never from here:
+#   py -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+# NVIDIA owners: swap it for the CUDA build (CLIP rerank + clone go ~5x):
+#   py -m pip install torch --index-url https://download.pytorch.org/whl/cu130
+# The app auto-detects cuda and falls back to CPU when absent.
+numpy>=1.24.0  # procedural SFX synthesis
+# Optional: beat-synced cutting snaps cuts to voiceover onsets.
+# librosa>=0.10.0
+groq>=0.11.0  # second AI brain (free tier, JSON mode)
+gtts>=2.5.0  # last-resort voice (free, no key, never silent)
+soundfile>=0.12.0  # Kokoro wav saving
+onnxruntime>=1.17.0  # clone watermarker backend + Kokoro voices
+kokoro-onnx>=0.4.0  # human-like local voices (model auto-downloads once)
+yt-dlp>=2026.8.19  # one permitted public Clips source at a time
+yt-dlp-ejs>=0.8.0  # local JavaScript challenge support for yt-dlp
+faster-whisper>=1.2.1  # offline Clips transcription; models must already be cached
+qrcode>=8.0  # portal Android scan code (/qr page)

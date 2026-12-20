@@ -1,0 +1,158 @@
+JOJO STUDIO - WINDOWS INSTALL
+=============================
+
+Short version: double-click, tick the box, wait 5 to 20 minutes.
+The long version is below, and it is long only where it saves you an hour.
+
+
+WAIT - WHY IS THE INSTALLER ONLY 1 MB?
+  Because it is not the app. It is the app's own 230 files - 8.3 MB of Python
+  and text - inside a zip, plus a small unpacker. One megabyte of compressed
+  text, not one gigabyte of program.
+  The heavy parts arrive on YOUR PC during install: Python's packages, about
+  0.27 GB of downloads that grow to roughly 4 GB once unpacked.
+  So: small file, real install. Nothing is missing from what you downloaded.
+  You do not have to read this file to learn that. The setup window says it
+  first, above the Install button, in the real size of the file you are
+  holding. The install log says it again before the download starts.
+
+
+WHAT IS IN THIS FOLDER
+  JOJO-Tesla-Setup-<version>.exe    the installer you give to a buyer
+  2 - Get your API keys.html        the picture guide for every key the app
+                                    needs
+
+
+BEFORE YOU START (60 seconds)
+  1. Windows 10 or 11, 64-bit.
+  2. Python 3.11, 3.12, 3.13 or 3.14. Not 3.10, not 3.15.
+     python.org's big yellow button hands out the newest build, and the newest
+     build is the one JOJO's packages refuse. In python.org's release list,
+     pick 3.14 (or 3.13 / 3.12 / 3.11), and tick "Add python.exe to PATH" during setup.
+     Check yours: Windows key, type python --version, press Enter.
+  3. About 4 GB of free disk. The setup warns you before it starts if there is
+     less.
+  4. Internet. The packages download during install.
+
+  Each box on the setup screen prints the same numbers, so you never have to
+  remember them.
+
+
+INSTALL (5 to 20 minutes)
+  1. Double-click the JOJO-Tesla-Setup file in this folder.
+  2. Windows will warn you. It always does for a program that was not sold
+     through the Microsoft Store. On the blue page press "More info", then
+     "Run anyway". It costs nothing and it is not a virus scan result.
+  3. Pick the folder. The default is fine:
+        %LOCALAPPDATA%\Programs\JOJO Tesla
+  4. Tick "Install the Python packages now (needs internet, 5 to 20 minutes)".
+     That is the download. Leave "Add a desktop shortcut" ticked if you want
+     the icon on the desktop as well as the Start Menu.
+  5. Press Install and leave the window open.
+     Lines scroll, then they stop scrolling - that is normal, the big packages
+     are unpacking quietly. The window keeps a short log on purpose so it never
+     looks frozen while it is still working.
+
+  It installs for your Windows user only: no admin password, nothing written
+  for other people who use the PC.
+
+  Two endings, and the setup will not pretend which one it has:
+     "Done. JOJO Tesla is in your Start Menu."   -> you are in.
+     "JOJO Tesla is NOT ready."                  -> the box names the reason,
+        and the log above says which line failed. Fix that one thing, run the
+        setup again. The second run repairs what exists and adds what is
+        missing; it never needs a clean PC.
+  Before it says "Done." it actually imports the modules the app needs, so a
+  green light here means the app really starts.
+
+
+FIRST RUN (2 minutes)
+  1. Press the Windows key, type JOJO, press Enter.
+  2. The Setup wizard opens by itself, one key at a time. Every box has a
+     "How to get a key" button that opens the picture guide in this folder.
+  3. Paste a key, press Test. The app calls the real service and tells you
+     whether it answered. Typing something is not the same as having it work.
+  4. "Finish later" is genuinely safe. The app opens with whatever is set up.
+
+  Keys can be changed later at Settings > Accounts and Settings > AI.
+
+
+WHERE YOUR STUFF LANDS
+  Videos          <install folder>\output
+  Finished videos D:\JOJO Finished Videos when you have a D: drive,
+                  otherwise a "JOJO Finished Videos" folder in your home.
+                  Point it anywhere with ARCHIVE_DIR in .env.
+  Settings        <install folder>\app_settings.json
+  Keys            <install folder>\.env   - they never leave your PC
+  Phone console   the app shows an address; open it on a phone on the same wifi
+
+  Your channel name, your queued topics and every video JOJO made stay on this
+  computer. There is no JOJO server to keep them. Nothing uploads until you
+  press the upload switch.
+
+
+PROVE IT WORKS (1 minute)
+  In the install folder, run:
+        python smoke_test.py
+  The last line must read, word for word:
+        FAILURES: none — all green
+  That walks the real pipeline, including every screen, so it catches a broken
+  install instead of hoping.
+
+
+REMOVE IT
+  Start Menu > Uninstall JOJO Tesla, or
+  Settings > Apps > Installed apps > JOJO Tesla > Uninstall.
+  It asks one question: keep your work or not.
+     Yes -> removes the program. Your videos, thumbnails and keys stay.
+     No  -> deletes the whole folder, videos and keys included. No undo.
+  Uninstall, then delete "JOJO Finished Videos" if you want the archive gone
+  too. That is the whole erasure: there is no account to close.
+
+
+IF IT REFUSES
+  "Python 3.11 to 3.14 is not installed on this PC"
+       -> it is, but it is 3.15 or 3.10, or it is not on PATH. Install 3.14
+          from python.org's release list, tick "Add python.exe to PATH", run
+          the setup again.
+  "JOJO Tesla is NOT ready"
+       -> read the last lines of the log. It names the package that failed.
+          Run the setup again; a dropped internet connection is the usual one.
+  App opens, then stops
+       -> run the setup again with the packages box ticked.
+  A key is refused
+       -> open "2 - Get your API keys.html" and follow that service again.
+          The Test button in the app repeats the real reason, in full.
+  Anything else
+       -> send the log at <install folder>\output\tesla_run.log
+
+
+FOR MAINTAINERS — REBUILDING FROM SOURCE
+  Run python tesla/build_tesla.py from the portable/master folder. The builder
+  re-derives THIRD-PARTY-NOTICES first, then runs the canonical test suite.
+  Shipping requires the runner's final machine verdict: at least one PASS and
+  zero FAIL. No tests, all skipped, a crash, a timeout, a missing summary, or a
+  source edit during/after the suite refuses the build.
+
+  Sync runs the source suite first, then records exactly which post-sync checks
+  remain. After copying, run python run_tests.py again: packaging and final
+  readiness require that full-suite verdict, including the installed-copy and
+  packaged-SOP checks. A source-only green receipt cannot authorize packaging.
+
+  Each operation writes a unique durable receipt under output/receipts/. The
+  installer and portable stamps carry its SHA-256, and portable copies include
+  SHIP-GUARD-RECEIPT.json so the evidence travels with them. A receipt is checked
+  again immediately before destination writes; changing source or tests revokes
+  it. The exact owner-only --owner-red-override I_ACCEPT_RED_SUITE option permits
+  only a genuinely completed red suite, never an empty or interrupted one.
+
+
+IF YOU PUT THIS ON THE SALE PAGE
+  Buyers decide from two numbers, so say them before he downloads. Paste
+  these lines by the download button, not in the FAQ:
+     "The 1 MB file is the installer, not the whole program. It unpacks
+      JOJO, then downloads about 4 GB of tools on your PC -- 5 to 20
+      minutes, internet needed. Windows 10 or 11, Python 3.11 to 3.14."
+  A buyer who expects 4 GB never writes "the setup is 1-2 MB, HOW?".
+  The same sentence is in the window he opens next, so the page is not
+  promising something the installer then contradicts.

@@ -1,0 +1,12 @@
+__file__ = C:\Users\youssef\yt_automation\app.py
+SIDEBAR BUTTONS:
+  Make:   Create
+  Ideas:   Topics
+  Channel:   Library
+  Grow:   Growth
+  Crew:   Autopilot
+  Settings:   Settings
+PAGE SOURCES:
+  Make: v2
+  Ideas: _build_topics
+  Channel: _build_channel

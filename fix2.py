@@ -1,0 +1,26 @@
+with open('app.py', 'r', encoding='utf-8') as f:
+    content = f.read()
+
+# Fix 2: Remove infinite recursion in _build_ideas_v2
+old = '''        jbtn(ai_row, "Test key", "secondary", lambda: self._toast("AI key test not implemented", "info")).pack(side="left", padx=8)
+
+        self._ensure_page("Ideas")
+        self._load_ai_key()
+
+
+    def _schedule_publish(self):'''
+
+new_text = '''        jbtn(ai_row, "Test key", "secondary", lambda: self._toast("AI key test not implemented", "info")).pack(side="left", padx=8)
+
+        self._load_ai_key()
+
+
+    def _schedule_publish(self):'''
+
+if old in content:
+    content = content.replace(old, new_text)
+    with open('app.py', 'w', encoding='utf-8') as f:
+        f.write(content)
+    print('FIX 2 done')
+else:
+    print('FIX 2 pattern not found')

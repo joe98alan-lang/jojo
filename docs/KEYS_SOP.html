@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JOJO Studio — how to get your keys</title>
+<meta name="description" content="A plain-language Standard Operating Procedure for getting every API key JOJO Studio asks for. No technical background needed.">
+<style>
+  /* ============================================================
+     JOJO Studio — Keys SOP
+     One self-contained file. No fonts, no CDN, no images.
+     Reads on screen (dark), prints clean on paper (white).
+     ============================================================ */
+
+  :root {
+    --page: #0E0F13;
+    --card: #16181F;
+    --raised: #1E212A;
+    --border: #2A2E39;
+    --border-strong: #3A3F4D;
+    --text: #F2F3F5;
+    --muted: #A3A9B8;
+    --accent: #FF6B2C;
+    --accent-soft: rgba(255, 107, 44, 0.10);
+    --accent-soft-border: rgba(255, 107, 44, 0.34);
+    --nav-active: #FF8A57;
+    --r: 10px;
+    --s1: 4px;
+    --s2: 8px;
+    --s3: 12px;
+    --s4: 16px;
+    --s6: 24px;
+    --s8: 32px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--nav-active);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 138, 87, 0.35);
+  }
+  a:hover, a:focus { color: var(--accent); border-bottom-color: var(--accent); }
+
+  code {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, "Liberation Mono", monospace;
+    font-size: 0.9em;
+    background: var(--raised);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+
+  strong { color: var(--text); }
+
+  /* ---------- Layout ---------- */
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: var(--s8) var(--s6) 64px;
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: var(--s8);
+    align-items: start;
+  }
+
+  .masthead { grid-column: 1 / -1; }
+  .toc { grid-column: 1; }
+  .main { grid-column: 2; min-width: 0; }
+
+  /* ---------- Masthead ---------- */
+  .masthead {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: var(--s6);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s6);
+    align-items: end;
+  }
+  .kicker {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin: 0 0 var(--s2);
+  }
+  h1 {
+    margin: 0 0 var(--s2);
+    font-size: clamp(30px, 5vw, 44px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 17px;
+    max-width: 62ch;
+  }
+  .printbtn {
+    appearance: none;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    border-radius: var(--r);
+    padding: var(--s2) var(--s4);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .printbtn:hover { background: var(--nav-active); border-color: var(--nav-active); }
+
+  /* ---------- Sticky TOC ---------- */
+  .toc {
+    position: sticky;
+    top: var(--s6);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: var(--s4) var(--s4) var(--s6);
+  }
+  .toc-title {
+    margin: 0 0 var(--s3);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc li { margin: 0; }
+  .toc a {
+    display: block;
+    padding: 6px var(--s2);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 14px;
+    border-bottom: 0;
+  }
+  .toc a:hover { color: var(--nav-active); background: var(--raised); }
+
+  /* ---------- Cards ---------- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: var(--s6);
+    margin: 0 0 var(--s8);
+  }
+  .card-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--s4);
+    align-items: start;
+    margin-bottom: var(--s6);
+  }
+  .badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--raised);
+    border: 1px solid var(--border-strong);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 17px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .badge-plain { color: var(--muted); font-size: 13px; letter-spacing: 0.05em; }
+  h2 { margin: 0; font-size: 22px; line-height: 1.3; letter-spacing: -0.01em; }
+  .purpose { margin: var(--s1) 0 0; color: var(--muted); font-size: 15px; }
+  .pills { display: flex; gap: var(--s2); flex-wrap: wrap; justify-content: flex-end; }
+
+  .pill {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 3px var(--s3);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--border-strong);
+    background: var(--raised);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pill-required { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pill-free { color: var(--text); }
+
+  /* ---------- Steps ---------- */
+  .steps { margin: 0; padding-left: 26px; }
+  .steps li { margin: 0 0 var(--s3); padding-left: var(--s1); }
+  .steps li::marker { color: var(--accent); font-weight: 800; }
+  .steps li:last-child { margin-bottom: 0; }
+
+  .intro-text { margin: 0 0 var(--s4); }
+  .intro-text:last-child { margin-bottom: 0; }
+
+  /* ---------- Sub-cards ---------- */
+  .sub {
+    background: var(--raised);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: var(--s4) var(--s6) var(--s6);
+    margin: var(--s6) 0 0;
+  }
+  .sub:first-of-type { margin-top: 0; }
+  .sub-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s3) var(--s4);
+    align-items: center;
+    margin-bottom: var(--s4);
+  }
+  .sub-head h3 { margin: 0; font-size: 17px; }
+  .sub-note { color: var(--muted); font-size: 14px; margin: calc(var(--s6) * -1 + var(--s3)) 0 var(--s4); }
+
+  /* ---------- Result / warning lines ---------- */
+  .worked {
+    margin: var(--s6) 0 0;
+    padding: var(--s3) var(--s4);
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 var(--r) var(--r) 0;
+    font-size: 15px;
+  }
+  .warn {
+    margin: var(--s3) 0 0;
+    padding: var(--s3) var(--s4);
+    border: 1px solid var(--accent-soft-border);
+    border-radius: var(--r);
+    background: var(--accent-soft);
+    font-size: 15px;
+  }
+  .worked b, .warn b { color: var(--nav-active); text-transform: uppercase; font-size: 11px; letter-spacing: 0.08em; display: block; margin-bottom: 2px; }
+
+  /* ---------- Env block ---------- */
+  .envblock {
+    position: relative;
+    background: var(--page);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r);
+    padding: var(--s4) var(--s6) var(--s4) var(--s4);
+    margin: var(--s4) 0 0;
+    overflow-x: auto;
+  }
+  .envblock pre {
+    margin: 0;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, "Liberation Mono", monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre;
+  }
+  .copybtn {
+    position: absolute;
+    top: var(--s2);
+    right: var(--s2);
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--raised);
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 4px var(--s3);
+    cursor: pointer;
+  }
+  .copybtn:hover { color: var(--nav-active); border-color: var(--nav-active); }
+
+  /* ---------- Table ---------- */
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 640px; }
+  caption { text-align: left; }
+  th {
+    text-align: left;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: var(--s3) var(--s4);
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  td {
+    padding: var(--s3) var(--s4);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:nth-child(odd) { background: rgba(255, 255, 255, 0.02); }
+  td code { white-space: nowrap; }
+  .yes { color: var(--nav-active); font-weight: 700; }
+
+  /* ---------- Small print / footer ---------- */
+  .footer {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border);
+    padding-top: var(--s6);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .section-note { color: var(--muted); font-size: 14px; margin: var(--s4) 0 0; }
+
+  /* ---------- Narrow screens: TOC becomes a plain list ---------- */
+  @media (max-width: 960px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); }
+    .toc { position: static; grid-column: 1; order: 2; }
+    .main { grid-column: 1; order: 3; }
+    .masthead { grid-template-columns: minmax(0, 1fr); }
+    .printbtn { justify-self: start; }
+    .card { padding: var(--s4); }
+    .sub { padding: var(--s4) var(--s4) var(--s6); }
+    .card-head { grid-template-columns: auto minmax(0, 1fr); }
+    .pills { grid-column: 1 / -1; justify-content: flex-start; }
+  }
+
+  /* ---------- Print / PDF ---------- */
+  @page { size: A4; margin: 16mm; }
+
+  @media print {
+    :root {
+      --page: #ffffff;
+      --card: #ffffff;
+      --raised: #ffffff;
+      --border: #c9c9c9;
+      --border-strong: #8a8a8a;
+      --text: #16181c;
+      --muted: #4a4f58;
+      --accent: #b34a15;
+      --accent-soft: #f4efe9;
+      --accent-soft-border: #b34a15;
+      --nav-active: #b34a15;
+    }
+    body { background: #fff; color: #16181c; font-size: 12px; line-height: 1.5; }
+    .wrap { display: block; max-width: none; padding: 0; }
+    .no-print { display: none !important; }
+    a { color: #b34a15; border-bottom: 0; }
+    .toc { position: static; border: 1px solid #c9c9c9; border-radius: 8px; padding: var(--s3) var(--s4); margin: 0 0 var(--s6); }
+    .toc a { color: #16181c; padding: 1px 0; }
+    .card, .sub { border: 1px solid #c9c9c9; box-shadow: none; background: #fff; }
+    .card-head, .sub-head, h2, h3, .steps li { break-inside: avoid; page-break-inside: avoid; }
+    .pagebreak { break-before: page; page-break-before: always; }
+    table { min-width: 0; font-size: 11px; }
+    tbody tr:nth-child(odd) { background: #fff; }
+    .envblock { background: #fff; border: 1px dashed #8a8a8a; }
+    .envblock pre { white-space: pre-wrap; }
+    code { background: #f2f2f2; border-color: #d5d5d5; color: #16181c; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== MASTHEAD ===================== -->
+  <header class="masthead">
+    <div>
+      <p class="kicker">JOJO Studio &middot; Standard Operating Procedure</p>
+      <h1>How to get your keys</h1>
+      <p class="subtitle">Every key JOJO Studio asks for, where to get it, and how to know it worked &mdash; written for someone who has never opened a cloud console in their life.</p>
+    </div>
+    <button class="printbtn no-print" type="button" onclick="window.print()">Print / Save as PDF</button>
+  </header>
+
+  <!-- ===================== TOC ===================== -->
+  <nav class="toc" aria-label="On this page">
+    <p class="toc-title">On this page</p>
+    <ol>
+      <li><a href="#where">Where the keys go</a></li>
+      <li><a href="#step-1">1 &middot; Your YouTube channel</a></li>
+      <li><a href="#step-2">2 &middot; The writer</a></li>
+      <li><a href="#step-3">3 &middot; The clips</a></li>
+      <li><a href="#step-4">4 &middot; The voice</a></li>
+      <li><a href="#step-5">5 &middot; Extras</a></li>
+      <li><a href="#cheat-sheet">Cheat sheet</a></li>
+      <li><a href="#troubleshooting">If a key is no good</a></li>
+    </ol>
+  </nav>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+
+    <div class="card">
+      <div class="card-head">
+        <div class="badge badge-plain no-print-mark" aria-hidden="true">&#9679;</div>
+        <div>
+          <h2 id="where">Where the keys go</h2>
+          <p class="purpose">There are exactly two places to put a key. Both are fine, always.</p>
+        </div>
+        <div class="pills"><span class="pill pill-free">2 options</span></div>
+      </div>
+      <ol class="steps">
+        <li><strong>The app&rsquo;s first-run window.</strong> One field per key, each with a live test button. This is the easiest way and the one this guide assumes you are using.</li>
+        <li><strong>A file named <code>.env</code> in the JOJO folder.</strong> Open it in Notepad (Windows) or TextEdit (Mac). One key per line, in the form <code>NAME=VALUE</code> &mdash; no quotes, no spaces.</li>
+      </ol>
+      <div class="envblock">
+        <button class="copybtn no-print" type="button" data-copy="GEMINI_API_KEY=PASTE_YOUR_KEY_HERE&#10;PEXELS_API_KEY=PASTE_YOUR_KEY_HERE">Copy example</button>
+        <pre>GEMINI_API_KEY=PASTE_YOUR_KEY_HERE
+PEXELS_API_KEY=PASTE_YOUR_KEY_HERE</pre>
+      </div>
+      <p class="warn"><b>Never share these</b>A key is like a house key: anyone who has it can act as you. Never put the <code>.env</code> file online, in a shared folder, or in a screenshot.</p>
+    </div>
+
+    <!-- ===================== STEP 1 ===================== -->
+    <section class="card pagebreak" id="step-1">
+      <div class="card-head">
+        <div class="badge">1</div>
+        <div>
+          <h2>Your YouTube channel</h2>
+          <p class="purpose">What it is for: publishing your finished video to YouTube. The app renders perfectly without it &mdash; you only need this to publish.</p>
+        </div>
+        <div class="pills">
+          <span class="pill pill-free">Free</span>
+          <span class="pill">Only to publish</span>
+        </div>
+      </div>
+      <p class="intro-text">This one is not a paste-a-key job: Google gives you a small file instead. Follow the steps in order and take your time &mdash; the whole thing takes about ten minutes.</p>
+      <ol class="steps">
+        <li>Open the <a href="https://console.cloud.google.com/">Google Cloud Console</a> and sign in with the Google account that owns your YouTube channel (or create that account first).</li>
+        <li>Create a project.</li>
+        <li>Go to <strong>APIs &amp; Services &rarr; Library</strong>, search, and enable <strong>YouTube Data API v3</strong>.</li>
+        <li>Go to <strong>OAuth consent screen</strong>. Choose <strong>External</strong>, fill in your app name and your email, and add the scope <code>youtube.upload</code>.</li>
+        <li>Go to <strong>APIs &amp; Services &rarr; Credentials &rarr; Create credentials &rarr; OAuth client ID</strong>.</li>
+        <li>For application type, choose <strong>Desktop app</strong>.</li>
+        <li>Download the JSON. It lands in your Downloads folder named something like <code>client_secret_0123456789.apps.googleusercontent.com.json</code>.</li>
+        <li>In JOJO: <strong>Settings &rarr; YouTube &rarr; &ldquo;Pick the JSON you downloaded&rdquo; &rarr; Connect</strong>.</li>
+      </ol>
+      <p class="worked"><b>You know it worked when&hellip;</b>A browser tab opens, you pick your account, and the app remembers it &mdash; that account is now connected for publishing.</p>
+      <p class="warn"><b>Most people mess up here</b>Choosing <strong>Web application</strong> instead of <strong>Desktop app</strong> at step 6 is the #1 failure. Also: this JSON file is a secret. Never email it to anyone and never paste it into a forum.</p>
+    </section>
+
+    <!-- ===================== STEP 2 ===================== -->
+    <section class="card pagebreak" id="step-2">
+      <div class="card-head">
+        <div class="badge">2</div>
+        <div>
+          <h2>The writer</h2>
+          <p class="purpose">What it is for: writing your video scripts. Fully optional &mdash; the app has built-in templates and still renders without any writer key.</p>
+        </div>
+        <div class="pills">
+          <span class="pill pill-free">Free</span>
+          <span class="pill">Optional</span>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">
+          <h3>Gemini &mdash; the main brain</h3>
+          <div class="pills"><span class="pill pill-free">Free</span></div>
+        </div>
+        <ol class="steps">
+          <li>Open <a href="https://aistudio.google.com/">Google AI Studio</a> and sign in with the <strong>same Google account</strong> as your channel.</li>
+          <li>Click <strong>&ldquo;Get API key&rdquo;</strong>, then <strong>Create API key</strong>.</li>
+          <li>Copy the text that starts with the letters <code>AIza</code> and paste it into JOJO as <code>GEMINI_API_KEY</code>.</li>
+        </ol>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">
+          <h3>Groq &mdash; the backup brain</h3>
+          <div class="pills"><span class="pill pill-free">Free</span></div>
+        </div>
+        <p class="intro-text">If Gemini is busy, Groq writes the script instead.</p>
+        <ol class="steps">
+          <li>Open <a href="https://console.groq.com/">the Groq console</a> and sign up.</li>
+          <li>Click <strong>&ldquo;API Keys&rdquo;</strong> on the left, then <strong>Create API key</strong>.</li>
+          <li>Copy the text that starts with <code>gsk_</code> and paste it into JOJO as <code>GROQ_API_KEY</code>.</li>
+        </ol>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">
+          <h3>Ollama &mdash; the zero-key alternative</h3>
+          <div class="pills"><span class="pill">No key at all</span></div>
+        </div>
+        <p class="intro-text">No account, no key, no internet needed once installed &mdash; it works on a plane. The app finds it automatically.</p>
+        <ol class="steps">
+          <li>Download and install <a href="https://ollama.com/">Ollama</a>.</li>
+          <li>Open Terminal (Mac) or PowerShell (Windows) and run: <code>ollama pull qwen2.5:1.5b</code> for the light one, or <code>ollama pull qwen2.5:7b</code> for the stronger one (about a 4.7&nbsp;GB download).</li>
+        </ol>
+      </div>
+
+      <p class="worked"><b>You know it worked when&hellip;</b>JOJO tests each key live the moment you press Save in its setup window, and tells you in plain words if the key works.</p>
+      <p class="warn"><b>Most people mess up here</b>Pasting only part of the key, or leaving a stray space at the end. Copy the whole thing in one go, and use the same Google account everywhere in this step.</p>
+    </section>
+
+    <!-- ===================== STEP 3 ===================== -->
+    <section class="card pagebreak" id="step-3">
+      <div class="card-head">
+        <div class="badge">3</div>
+        <div>
+          <h2>The clips</h2>
+          <p class="purpose">What it is for: putting real footage into your video. This is the one step you cannot skip.</p>
+        </div>
+        <div class="pills">
+          <span class="pill pill-required">Required</span>
+          <span class="pill pill-free">Free</span>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">
+          <h3>Pexels &mdash; your footage</h3>
+          <div class="pills">
+            <span class="pill pill-required">Required</span>
+            <span class="pill pill-free">Free</span>
+          </div>
+        </div>
+        <ol class="steps">
+          <li>Open <a href="https://www.pexels.com/api/">Pexels for Developers</a> and click <strong>&ldquo;Free API&rdquo;</strong>.</li>
+          <li>Sign up.</li>
+          <li>The key appears on your account page. Copy it and paste it into JOJO as <code>PEXELS_API_KEY</code>.</li>
+        </ol>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">
+          <h3>Pixabay &mdash; more footage (optional)</h3>
+          <div class="pills">
+            <span class="pill">Optional</span>
+            <span class="pill pill-free">Free</span>
+          </div>
+        </div>
+        <p class="intro-text">This one only widens the pool of clips the app can choose from.</p>
+        <ol class="steps">
+          <li>Open <a href="https://pixabay.com/api/docs/">the Pixabay API page</a> and sign up.</li>
+          <li>The <strong>&ldquo;API Key&rdquo;</strong> is shown on the page.</li>
+          <li>Copy it and paste it into JOJO as <code>PIXABAY_API_KEY</code>.</li>
+        </ol>
+      </div>
+
+      <p class="worked"><b>You know it worked when&hellip;</b>The app&rsquo;s test for the key answers <strong>&ldquo;Pexels answered&rdquo;</strong>.</p>
+      <p class="warn"><b>Most people mess up here</b>The API key is not your Pexels login password &mdash; it is the key shown on your account page after signing up. And remember Pixabay is optional: the app works with Pexels alone.</p>
+    </section>
+
+    <!-- ===================== STEP 4 ===================== -->
+    <section class="card pagebreak" id="step-4">
+      <div class="card-head">
+        <div class="badge">4</div>
+        <div>
+          <h2>The voice</h2>
+          <p class="purpose">What it is for: narrating your video. A voice already ships inside the app, so this whole step is optional.</p>
+        </div>
+        <div class="pills">
+          <span class="pill pill-free">Free</span>
+          <span class="pill">Optional</span>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">
+          <h3>The built-in voice &mdash; nothing to do</h3>
+          <div class="pills"><span class="pill">No key at all</span></div>
+        </div>
+        <p class="intro-text">An English female voice and an English male voice ship inside the app. If English narration is enough for you, skip this step entirely.</p>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">
+          <h3>ElevenLabs &mdash; powers the Arabic voice</h3>
+          <div class="pills">
+            <span class="pill pill-free">Free tier</span>
+            <span class="pill">Optional</span>
+          </div>
+        </div>
+        <ol class="steps">
+          <li>Open <a href="https://elevenlabs.io">ElevenLabs</a> and sign up.</li>
+          <li>Click your profile (top right), then <strong>&ldquo;Profile&rdquo;</strong>, then <strong>&ldquo;API key&rdquo;</strong>.</li>
+          <li>Click <strong>&ldquo;Create new secret key&rdquo;</strong>.</li>
+          <li>It is revealed <strong>one time only</strong> &mdash; copy it immediately.</li>
+          <li>Paste it into JOJO as <code>ELEVENLABS_API_KEY</code>.</li>
+        </ol>
+        <p class="section-note">The free plan is 10,000 characters a month &mdash; roughly 15&ndash;20 short videos &mdash; and it does not ask for a card.</p>
+      </div>
+
+      <p class="worked"><b>You know it worked when&hellip;</b>JOJO&rsquo;s setup window tests the key when you press Save and says in plain words that it works.</p>
+      <p class="warn"><b>Most people mess up here</b>The ElevenLabs key is shown one time only &mdash; if you close that window before copying, you must create a new key. And when the free monthly characters run out, the app stops and says so; it never bills anyone.</p>
+    </section>
+
+    <!-- ===================== STEP 5 ===================== -->
+    <section class="card pagebreak" id="step-5">
+      <div class="card-head">
+        <div class="badge">5</div>
+        <div>
+          <h2>Extras</h2>
+          <p class="purpose">Nice to have, never needed to make a video. Skip freely.</p>
+        </div>
+        <div class="pills">
+          <span class="pill">All optional</span>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">
+          <h3>Hugging Face &mdash; smarter clip matching</h3>
+          <div class="pills">
+            <span class="pill pill-free">Free</span>
+            <span class="pill">Optional</span>
+          </div>
+        </div>
+        <p class="intro-text">Used for matching the right clip to the right sentence.</p>
+        <ol class="steps">
+          <li>Open <a href="https://huggingface.co/settings/tokens">your Hugging Face token settings</a>.</li>
+          <li>Click <strong>&ldquo;Create new token&rdquo;</strong> and set the type to <strong>Read</strong>.</li>
+          <li>Paste it into JOJO as <code>HF_TOKEN</code>.</li>
+        </ol>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">
+          <h3>Instagram Reels &mdash; the fiddly one</h3>
+          <div class="pills">
+            <span class="pill">Optional</span>
+            <span class="pill">Hardest</span>
+          </div>
+        </div>
+        <ol class="steps">
+          <li>Open <a href="https://developers.facebook.com/">Meta for Developers</a> and create an app.</li>
+          <li>Add the <strong>&ldquo;Instagram Graph API&rdquo;</strong> product to the app.</li>
+          <li>You end up needing two values: <code>IG_USER_ID</code> and <code>IG_ACCESS_TOKEN</code>.</li>
+        </ol>
+        <p class="section-note">Honest words: this one needs an Instagram Business or Creator account, and it is the most fiddly key in the product. Skipping it costs you nothing on YouTube.</p>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">
+          <h3>Dropbox &mdash; only if you use the Reels middleman</h3>
+          <div class="pills">
+            <span class="pill">Optional</span>
+          </div>
+        </div>
+        <p class="intro-text">Needed only together with the Instagram setup above.</p>
+        <ol class="steps">
+          <li>Open <a href="https://www.dropbox.com/developers/apps">the Dropbox app console</a> and create an app.</li>
+          <li>Note down the <strong>App key</strong> and the <strong>App secret</strong>.</li>
+          <li>Under <strong>&ldquo;Generator&rdquo;</strong>, get a <strong>refresh token</strong>.</li>
+          <li>Paste all three into JOJO as <code>DROPBOX_APP_KEY</code>, <code>DROPBOX_APP_SECRET</code>, and <code>DROPBOX_REFRESH_TOKEN</code>.</li>
+        </ol>
+      </div>
+
+      <p class="worked"><b>You know it worked when&hellip;</b>The setup window tests each key when you press Save and tells you in plain words whether it works.</p>
+      <p class="warn"><b>Most people mess up here</b>With Dropbox, a plain access token dies in about 4 hours &mdash; that is exactly why the app asks you for the <strong>refresh</strong> token. Do not substitute the short-lived one.</p>
+    </section>
+
+    <!-- ===================== CHEAT SHEET ===================== -->
+    <section class="card pagebreak" id="cheat-sheet">
+      <div class="card-head">
+        <div class="badge badge-plain" aria-hidden="true">&#9679;</div>
+        <div>
+          <h2>Cheat sheet</h2>
+          <p class="purpose">Every key on one page. Print this and keep it next to the computer.</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Key</th>
+              <th scope="col">What it does</th>
+              <th scope="col">Free?</th>
+              <th scope="col">Required?</th>
+              <th scope="col">Where it comes from</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>client_secret&hellip;.json</code></td>
+              <td>Publishes videos to your YouTube channel</td>
+              <td>Yes</td>
+              <td>Only to publish</td>
+              <td>Google Cloud Console (OAuth &ldquo;Desktop app&rdquo; file)</td>
+            </tr>
+            <tr>
+              <td><code>GEMINI_API_KEY</code></td>
+              <td>Writes your scripts (main brain)</td>
+              <td>Yes</td>
+              <td>Optional</td>
+              <td>Google AI Studio</td>
+            </tr>
+            <tr>
+              <td><code>GROQ_API_KEY</code></td>
+              <td>Writes your scripts (backup brain)</td>
+              <td>Yes</td>
+              <td>Optional</td>
+              <td>Groq console</td>
+            </tr>
+            <tr>
+              <td>Ollama (no key)</td>
+              <td>Writes your scripts offline</td>
+              <td>Yes</td>
+              <td>Optional</td>
+              <td>Installed from ollama.com</td>
+            </tr>
+            <tr>
+              <td><code>PEXELS_API_KEY</code></td>
+              <td>Puts footage in the video</td>
+              <td>Yes</td>
+              <td class="yes">Required</td>
+              <td>Pexels for Developers</td>
+            </tr>
+            <tr>
+              <td><code>PIXABAY_API_KEY</code></td>
+              <td>Widens the pool of clips</td>
+              <td>Yes</td>
+              <td>Optional</td>
+              <td>Pixabay API page</td>
+            </tr>
+            <tr>
+              <td><code>ELEVENLABS_API_KEY</code></td>
+              <td>Powers the Arabic voice</td>
+              <td>Free tier (10k chars/month)</td>
+              <td>Optional</td>
+              <td>ElevenLabs profile</td>
+            </tr>
+            <tr>
+              <td><code>HF_TOKEN</code></td>
+              <td>Matches the right clip to the right sentence</td>
+              <td>Yes</td>
+              <td>Optional</td>
+              <td>Hugging Face token settings</td>
+            </tr>
+            <tr>
+              <td><code>IG_USER_ID</code> + <code>IG_ACCESS_TOKEN</code></td>
+              <td>Publishes to Instagram Reels</td>
+              <td>Yes</td>
+              <td>Optional (fiddly)</td>
+              <td>Meta for Developers</td>
+            </tr>
+            <tr>
+              <td><code>DROPBOX_APP_KEY</code> / <code>&hellip;_SECRET</code> / <code>&hellip;_REFRESH_TOKEN</code></td>
+              <td>Reels middleman storage</td>
+              <td>Yes</td>
+              <td>Only with the Reels setup</td>
+              <td>Dropbox app console</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== TROUBLESHOOTING ===================== -->
+    <section class="card pagebreak" id="troubleshooting">
+      <div class="card-head">
+        <div class="badge badge-plain" aria-hidden="true">&#9679;</div>
+        <div>
+          <h2>If the app says a key is no good</h2>
+          <p class="purpose">Work down this list. Almost every failure is one of these five.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>Check for a <strong>stray space or quote</strong> around the key.</li>
+        <li>Check you pasted the <strong>whole key</strong>, not half of it.</li>
+        <li>Check the key was <strong>created for the right service</strong> &mdash; a Pexels key will never work as a Pixabay key.</li>
+        <li><strong>Wait a minute</strong> for a brand-new key to wake up.</li>
+        <li>Then press the <strong>test again</strong>.</li>
+      </ol>
+      <p class="worked"><b>One more thing</b>Nothing in this guide can cost you money unless you deliberately add a card to an account.</p>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Every key above is free to get, and none of them can cost you money unless you deliberately add a card to an account. Wherever this page shows <code>PASTE_YOUR_KEY_HERE</code>, that is a shape, not an example &mdash; your real key is the one you paste, and it stays on your computer.</p>
+  </footer>
+
+</div>
+
+<script>
+  /* Optional niceties only. The page is fully readable without this script. */
+  (function () {
+    var buttons = document.querySelectorAll('.copybtn');
+    Array.prototype.forEach.call(buttons, function (btn) {
+      var original = btn.textContent;
+      btn.addEventListener('click', function () {
+        var text = btn.getAttribute('data-copy') || '';
+        function flash(label) {
+          btn.textContent = label;
+          setTimeout(function () { btn.textContent = original; }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () { flash('Copied'); },
+            function () { flash('Select & copy manually'); }
+          );
+        } else {
+          flash('Select & copy manually');
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+== 1 BACKGROUND PROCESSES ==
+project python/ffmpeg processes found: 0
+still running after kill: 0
+top CPU right now:
+Name                           Id CPUsec  MB
+----                           -- ------  --
+audiodg                      4244    398  52
+OpenCode                     3028     87 184
+chrome                       4504     79 172
+OpenCode                     7268     73 268
+chrome                      10860     65 324
+chrome                      13440     30 255
+OmenCommandCenterBackground  8712     29 276
+explorer                     8500     26 318
+scheduled tasks pointing at this project (REPORT ONLY, nothing changed):
+JOJO Drill
+JOJO Outcomes
+JOJO Pulse
+JOJO Ship
+JOJO Train
+startup folder and Run key entries (REPORT ONLY):
+JOJO Ollama.vbs
+JOJO-TrainLoop.vbs
+none
+== 2 RESTORE WORKING APP ==
+current app.py saved as app.py.broken_20261021_164421 229268 bytes
+app.py.bak_mockups_20261019_041959 -> run test: OK
+== 3 HIDE POP-UP CONSOLE WINDOWS ==
+applied and tested OK
+== 4 FACTS FOR THE NEXT PATCH (read-only) ==
+lines: 4811 | bytes: 224458
+top colors: #34343Ax37, #9A9AA6x29, #8A8A93x29, #F2F2F5x28, #26262Bx25, #1E1E22x19, #0A84FFx17, #141417x12, #34C759x9, #0071E3x5, #FF375Fx4, #FF3B30x4, #16283Fx3, #5E5CE6x3, #FF453Ax3, #7D7AFFx2, #4A4A52x2, #22C55Ex2, #F59E0Bx2, #EF4444x2, #FF6B35x1, #1A2E1Ax1, #2E2A1Ax1, #2E1A1Ax1, #E55A2Bx1, #E0A83Cx1, #FF9F0Ax1, #9A9AA0x1, #3D1D1Dx1, #12351Fx1
+code around the first line containing both Make and Ideas:
+  501:         ctk.CTkLabel(side, text="STUDIO", font=ctk.CTkFont(size=11),
+  502:                      text_color="#9A9AA6").pack(anchor="w", padx=18, pady=(0, 14))
+  503:         self._nav_btns = {}
+  504:         for name, icon in (("Make", "◉"), ("Ideas", "🔭"), ("Channel", "◈"),
+  505:                             ("Grow", "📈"), ("Crew", "⛨")):
+  506:             b = ctk.CTkButton(side, text=f"{icon}  {name}", anchor="w",
+  507:                               font=ctk.CTkFont(size=14, weight="bold"),
+  508:                               fg_color="transparent", text_color="#9A9AA6",
+  509:                                hover_color="#16283F", height=44,
+  510:                               command=lambda n=name: self._show_page(n))
+  511:             b.pack(fill="x", padx=10, pady=3)
+  512:             self._nav_btns[name] = b
+  513:         self.nav_dot = ctk.CTkLabel(side, text="● idle", font=ctk.CTkFont(size=11),
+page builders: _build_create@959, _build_topics@1593, _build_growth@1682, _build_crewpage@1722, _build_autopilot@2096, _build_series@2217, _build_channel@2465
+after() calls under 1000 ms (possible polling):
+  577: self.after(120, self._poll_log)
+  578: self.after(250, self._deferred_startup)
+  609: self.after(500, self.deiconify)
+  654: self.after(0, _fn)
+  955: self.after(250, self._update_run_state)
+  1204: self.after(300, self._update_run_state)
+  1579: self.after(0, lambda: self.status.set("Clip swapped."))
+  1885: self.after(0, lambda: self.status.set(
+  1898: self.after(0, lambda: self.status.set("Ready."))
+  1899: self.after(0, lambda: self.crew_talk())
+  1900: self.after(0, lambda: self.refresh_history())
+  1901: self.after(0, lambda: self._busy(False))
+  1904: self.after(0, lambda: self._busy(False))
+  1932: self.after(0, lambda: self.club_label.set(
+  1941: self.after(0, lambda: self._crew_say(_txt))
+while True: 1 | time.sleep: 0 | Thread starts: 29 | subprocess uses: 3
+Thread lines:
+  55: threading.Thread(target=_boot_reap, daemon=True).start()
+  480: threading.Thread(target=_boot_sweep, daemon=True).start()
+  705: threading.Thread(target=self._prewarm_models,
+  1461: self.worker = threading.Thread(target=self._work,
+  1568: threading.Thread(target=self._swap_clip_work,
+  1824: threading.Thread(target=self._crew_refresh,
+  1905: self.worker = threading.Thread(target=_do, daemon=True)
+  1951: threading.Thread(target=self._crew_refresh,
+  1982: threading.Thread(target=_do, daemon=True).start()
+  2007: threading.Thread(target=_do, daemon=True).start()
+subprocess lines:
+  244: _r = subprocess.run(
+  4781: subprocess.Popen(
+  4802: subprocess.Popen(
+== 5 PROCESSES LEFT AFTER THE TEST RUNS ==
+count: 0
+== RESULT ==
+RESTORED FROM: app.py.bak_mockups_20261019_041959
+broken copy kept as: app.py.broken_20261021_164421

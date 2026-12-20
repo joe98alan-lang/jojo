@@ -1,0 +1,78 @@
+# Secrets — never ship these, never commit these
+.env
+token.json
+client_secrets*.json
+*.backup
+
+# Buyer regenerates these on first run
+__pycache__/
+*.pyc
+output/
+!output/.gitkeep
+assets/audio/
+!assets/audio/.gitkeep
+assets/videos/
+!assets/videos/.gitkeep
+assets/voice_ref/*.wav
+!assets/voice_ref/README.md
+
+# Debug exhaust
+output/.ai_fail_*.txt
+output/.ai_cache_*.json
+*.corrupt
+
+# Transient render frames (rebuilt every render, ~300MB)
+temp_frames/
+
+# Kokoro voice model (~115MB): auto-downloads on first use, never ships
+assets/voices/
+
+# Local bulk + generated, never versioned
+backups/
+archive/
+scratch/
+.vscode/
+run_error.txt
+tesla/dist/
+tesla/build/
+*.zip
+
+# Generated clip media and scratch backups: rebuilt by the machine, never source
+assets/ai_clips/
+*.mp4
+*.mov
+*.mutbak
+_*.py
+output/
+
+# A relocated copy of the live OAuth grant: never version, any suffix
+*token.json*
+*.relocated-*
+*client_secret*
+
+# Third-party tunnel binary the machine downloads; never versioned
+tools/*.exe
+
+# Owner-only working notes, debug exhaust and local settings
+_addlist.txt
+*.log
+BATTERY-BLOCKED-HANDOFF-*.md
+DIAG_REPORT.txt
+FINAL_REPORT.txt
+WIRING_REPORT.txt
+debug_*.txt
+diag_*.txt
+final_*.txt
+extract_for_claude.txt
+app_settings.json
+app_settings.json.lock
+_old_broken_scripts/
+*.patched_failed
+assets/ai_clips/
+
+debug_*
+diag_*
+final_*
+*.bin
+scratch*/
+*.tmp
